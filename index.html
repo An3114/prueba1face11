@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Evaluación Fase I (Dinámica)</title>
+  <style>
+    :root{
+      --bg: #0b1220;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.10);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.70);
+      --line: rgba(255,255,255,.12);
+      --accent: #7c3aed;   /* morado */
+      --accent2:#22c55e;   /* verde  */
+      --warn:#f59e0b;
+      --danger:#ef4444;
+      --shadow: 0 20px 60px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(124,58,237,.35), transparent 60%),
+        radial-gradient(900px 600px at 90% 20%, rgba(34,197,94,.22), transparent 55%),
+        radial-gradient(900px 700px at 40% 90%, rgba(59,130,246,.18), transparent 60%),
+        linear-gradient(180deg, #070b14, #0b1220 55%, #070b14);
+      min-height:100vh;
+    }
+    .wrap{
+      max-width: 980px;
+      margin: 28px auto;
+      padding: 0 16px 56px;
+    }
+    header{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      width:42px;height:42px;border-radius:14px;
+      background: linear-gradient(135deg, rgba(124,58,237,1), rgba(34,197,94,1));
+      box-shadow: 0 10px 30px rgba(124,58,237,.25);
+    }
+    h1{
+      font-size: clamp(18px, 2.2vw, 24px);
+      margin:0;
+      letter-spacing:.2px;
+    }
+    .sub{
+      margin:2px 0 0;
+      color:var(--muted);
+      font-size: 13px;
+    }
+
+    .topbar{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .pill{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      padding:10px 12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.05);
+      border-radius:999px;
+      box-shadow: 0 8px 20px rgba(0,0,0,.25);
+      backdrop-filter: blur(10px);
+    }
+    .pill b{font-weight:700}
+    .timer{
+      font-variant-numeric: tabular-nums;
+      letter-spacing:.5px;
+    }
+    .btn{
+      cursor:pointer;
+      border:none;
+      border-radius: 999px;
+      padding:10px 14px;
+      color:var(--text);
+      background: rgba(255,255,255,.08);
+      border:1px solid var(--line);
+      box-shadow: 0 10px 25px rgba(0,0,0,.25);
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.11); border-color: rgba(255,255,255,.18); }
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(124,58,237,.95), rgba(34,197,94,.75));
+      border-color: rgba(255,255,255,.12);
+    }
+    .btn.danger{
+      background: rgba(239,68,68,.18);
+      border-color: rgba(239,68,68,.30);
+    }
+    .btn:disabled{opacity:.5; cursor:not-allowed; transform:none;}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:16px;
+      margin-top: 14px;
+    }
+    @media (max-width: 900px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.05));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .card .hd .ttl{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    .card .hd .ttl strong{font-size:15px}
+    .card .hd .ttl span{font-size:12px;color:var(--muted)}
+    .card .bd{ padding: 16px; }
+
+    .progress{
+      width: 260px;
+      max-width: 100%;
+      height: 10px;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:999px;
+      overflow:hidden;
+    }
+    .progress > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(124,58,237,1), rgba(34,197,94,1));
+      border-radius:999px;
+      transition: width .25s ease;
+    }
+
+    label{display:block; font-size:12px; color:var(--muted); margin-bottom:6px;}
+    input[type="text"], input[type="number"], select, textarea{
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      outline:none;
+      transition: border-color .15s ease, transform .15s ease;
+    }
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(124,58,237,.65);
+    }
+    textarea{min-height: 92px; resize: vertical;}
+
+    .row{display:grid; grid-template-columns: 1fr 1fr; gap:12px;}
+    @media (max-width: 560px){
+      .row{grid-template-columns: 1fr;}
+    }
+
+    .section{
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: rgba(255,255,255,.03);
+      margin-bottom: 14px;
+    }
+    .section h2{
+      margin: 0 0 6px;
+      font-size: 14px;
+      letter-spacing:.2px;
+    }
+    .hint{
+      margin:0 0 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .q{
+      border-top: 1px dashed rgba(255,255,255,.12);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+    .q:first-of-type{ border-top:none; padding-top:0; margin-top:0; }
+
+    .q-title{
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: rgba(255,255,255,.88);
+      line-height: 1.35;
+    }
+
+    .likert{
+      display:grid;
+      grid-template-columns: 1fr 140px;
+      gap:10px;
+      align-items:center;
+    }
+    @media (max-width: 650px){
+      .likert{ grid-template-columns: 1fr; }
+    }
+    .likert select{max-width: 220px;}
+
+    .choices{
+      display:grid;
+      gap:8px;
+    }
+    .choice{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.16);
+      cursor:pointer;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+    }
+    .choice:hover{
+      transform: translateY(-1px);
+      border-color: rgba(124,58,237,.30);
+      background: rgba(0,0,0,.20);
+    }
+    .choice input{ margin-top: 3px; }
+    .choice span{ font-size: 13px; color: rgba(255,255,255,.85); }
+
+    .side{
+      position: sticky;
+      top: 14px;
+      align-self: start;
+    }
+    @media (max-width: 900px){
+      .side{ position: static; }
+    }
+
+    .stat{
+      display:flex; justify-content:space-between; align-items:center;
+      padding:10px 12px;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      margin-bottom: 10px;
+    }
+    .stat small{ color: var(--muted); }
+    .stat b{ font-variant-numeric: tabular-nums; }
+
+    .notice{
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(245,158,11,.30);
+      background: rgba(245,158,11,.10);
+      color: rgba(255,255,255,.85);
+      font-size: 12px;
+      display:none;
+    }
+    .notice.show{display:block;}
+    .ok{
+      border-color: rgba(34,197,94,.30) !important;
+      background: rgba(34,197,94,.10) !important;
+    }
+    .bad{
+      border-color: rgba(239,68,68,.35) !important;
+      background: rgba(239,68,68,.10) !important;
+    }
+
+    .footer-actions{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top: 12px;
+    }
+
+    .result-box{
+      padding: 12px;
+      border-radius: 16px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      margin-top: 12px;
+    }
+    .result-box h3{margin:0 0 6px; font-size: 13px;}
+    .result-box p{margin:0; font-size:12px; color: var(--muted); line-height:1.35;}
+    .mono{ font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1>Formulario Dinámico – Evaluación Fase I</h1>
+          <p class="sub">Progreso + Temporizador (25 min) + Validación + Resultados automáticos</p>
+        </div>
+      </div>
+
+      <div class="topbar">
+        <div class="pill">
+          <span>⏱️</span>
+          <b class="timer" id="timer">25:00</b>
+          <span id="timerState" style="color:var(--muted); font-size:12px;">listo</span>
+        </div>
+        <button class="btn primary" id="btnStart">Iniciar</button>
+        <button class="btn" id="btnPause" disabled>Pausar</button>
+        <button class="btn danger" id="btnReset">Reiniciar</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- MAIN -->
+      <main class="card">
+        <div class="hd">
+          <div class="ttl">
+            <strong>Datos + Preguntas</strong>
+            <span>Completa todo para habilitar “Finalizar y Calcular”.</span>
+          </div>
+          <div class="progress" title="Progreso">
+            <div id="progressBar"></div>
+          </div>
+        </div>
+
+        <div class="bd">
+          <form id="evalForm">
+            <div class="section">
+              <h2>Datos del aspirante</h2>
+              <p class="hint">Estos campos ayudan a identificar el intento.</p>
+
+              <div class="row">
+                <div>
+                  <label>Nombre</label>
+                  <input type="text" name="nombre" placeholder="Ej: Angel Bustamante" required />
+                </div>
+                <div>
+                  <label>Documento</label>
+                  <input type="text" name="documento" placeholder="CC / TI" required />
+                </div>
+              </div>
+
+              <div class="row" style="margin-top:12px;">
+                <div>
+                  <label>Programa al que aspira</label>
+                  <input type="text" name="programa" placeholder="Ej: Análisis y Desarrollo de Software" required />
+                </div>
+                <div>
+                  <label>Fecha</label>
+                  <input type="text" name="fecha" placeholder="DD/MM/AAAA" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <h2>Parte 1: Actitudes e Intereses (10)</h2>
+              <p class="hint">Escala: 1 = Me gusta mucho · 5 = Me desagrada mucho</p>
+
+              <!-- Likert questions -->
+              <div class="q">
+                <p class="q-title">1) En una empresa de confecciones, te gustaría hacer parte del grupo que:</p>
+                <div class="likert">
+                  <div>Opera las máquinas de coser</div>
+                  <select name="p1a" required>
+                    <option value="">Elige</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+                  </select>
+                </div>
+                <div class="likert" style="margin-top:8px;">
+                  <div>Efectúa el mantenimiento de las máquinas</div>
+                  <select name="p1b" required>
+                    <option value="">Elige</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+                  </select>
+                </div>
+                <div class="likert" style="margin-top:8px;">
+                  <div>Diseña las prendas de vestir</div>
+                  <select name="p1c" required>
+                    <option value="">Elige</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+                  </select>
+                </div>
+                <div class="likert" style="margin-top:8px;">
+                  <div>Vende los servicios de la empresa</div>
+                  <select name="p1d" required>
+                    <option value="">Elige</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+                  </select>
+                </div>
+                <div class="likert" style="margin-top:8px;">
+                  <div>Contabiliza los movimientos financieros</div>
+                  <select name="p1e" required>
+                    <option value="">Elige</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="q">
+                <p class="q-title">2) Si observas que un menor está siendo maltratado, tú:</p>
+                <div class="likert">
+                  <div>Informas a la policía</div>
+                  <select name="p2a" required>
+                    <option value="">Elige</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+                  </select>
+                </div>
+                <div class="likert" style="margin-top:8px;">
+                  <div>Escuchas al menor y lo consuelas</div>
+                  <select name="p2b" required>
+                    <option value="">Elige</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+                  </select>
+                </div>
+                <div class="likert" style="margin-top:8px;">
+                  <div>Denuncias ante Bienestar Familiar</div>
+                  <select name="p2c" required>
+                    <option value="">Elige</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+                  </select>
+                </div>
+                <div class="likert" style="margin-top:8px;">
+                  <div>Congregas vecinos para analizar la situación</div>
+                  <select name="p2d" required>
+                    <option value="">Elige</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+                  </select>
+                </div>
+                <div class="likert" style="margin-top:8px;">
+                  <div>Esperas que otros intervengan</div>
+                  <select name="p2e" required>
+                    <option value="">Elige</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <h2>Parte 2: Psicotécnicas (10)</h2>
+              <p class="hint">Marca una sola respuesta correcta por pregunta.</p>
+
+              <div class="q">
+                <p class="q-title">3) Serie numérica: 2 – 4 – 8 – 16 – ___</p>
+                <div class="choices" data-correct="c">
+                  <label class="choice"><input type="radio" name="p3" value="a" required><span>a) 18</span></label>
+                  <label class="choice"><input type="radio" name="p3" value="b"><span>b) 24</span></label>
+                  <label class="choice"><input type="radio" name="p3" value="c"><span>c) 32</span></label>
+                  <label class="choice"><input type="radio" name="p3" value="d"><span>d) 34</span></label>
+                </div>
+              </div>
+
+              <div class="q">
+                <p class="q-title">4) ¿Cuál NO pertenece al grupo?</p>
+                <div class="choices" data-correct="c">
+                  <label class="choice"><input type="radio" name="p4" value="a" required><span>a) Manzana</span></label>
+                  <label class="choice"><input type="radio" name="p4" value="b"><span>b) Pera</span></label>
+                  <label class="choice"><input type="radio" name="p4" value="c"><span>c) Zanahoria</span></label>
+                  <label class="choice"><input type="radio" name="p4" value="d"><span>d) Uva</span></label>
+                </div>
+              </div>
+
+              <div class="q">
+                <p class="q-title">5) Analogía: Libro es a leer como cuchillo es a:</p>
+                <div class="choices" data-correct="a">
+                  <label class="choice"><input type="radio" name="p5" value="a" required><span>a) Cortar</span></label>
+                  <label class="choice"><input type="radio" name="p5" value="b"><span>b) Escribir</span></label>
+                  <label class="choice"><input type="radio" name="p5" value="c"><span>c) Cocinar</span></label>
+                  <label class="choice"><input type="radio" name="p5" value="d"><span>d) Comer</span></label>
+                </div>
+              </div>
+
+              <div class="q">
+                <p class="q-title">6) Identifica la frase incorrecta:</p>
+                <div class="choices" data-correct="c">
+                  <label class="choice"><input type="radio" name="p6" value="a" required><span>a) La policía cerró la vía por seguridad.</span></label>
+                  <label class="choice"><input type="radio" name="p6" value="b"><span>b) Se reportaron casos de inseguridad alimentaria.</span></label>
+                  <label class="choice"><input type="radio" name="p6" value="c"><span>c) El sol salió por el oeste.</span></label>
+                  <label class="choice"><input type="radio" name="p6" value="d"><span>d) La empresa abrió una nueva sede.</span></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <h2>Observaciones</h2>
+              <textarea name="obs" placeholder="Escribe aquí observaciones (opcional)"></textarea>
+
+              <div class="footer-actions">
+                <button class="btn primary" type="button" id="btnFinish" disabled>Finalizar y Calcular</button>
+                <button class="btn" type="button" id="btnExport">Exportar resultado (JSON)</button>
+              </div>
+
+              <div class="notice" id="notice"></div>
+              <div class="result-box" id="resultBox" style="display:none;">
+                <h3>Resultado</h3>
+                <p id="resultText"></p>
+              </div>
+            </div>
+          </form>
+        </div>
+      </main>
+
+      <!-- SIDE -->
+      <aside class="card side">
+        <div class="hd">
+          <div class="ttl">
+            <strong>Panel</strong>
+            <span>Auto-cálculo y estado del formulario</span>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="stat">
+            <small>Respuestas completas</small>
+            <b class="mono"><span id="answered">0</span>/<span id="total">0</span></b>
+          </div>
+          <div class="stat">
+            <small>Puntaje Psicotécnico</small>
+            <b class="mono" id="scoreP">0</b>
+          </div>
+          <div class="stat">
+            <small>Promedio Actitudes</small>
+            <b class="mono" id="scoreA">0.00</b>
+          </div>
+
+          <div class="notice show" style="border-color:rgba(124,58,237,.30); background:rgba(124,58,237,.10);">
+            Tip: Dale “Iniciar” para activar el temporizador. Al finalizar, se marca correcto/incorrecto en psicotécnicas.
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // ===== Config =====
+    const LIMIT_MINUTES = 25;
+
+    // ===== Elements =====
+    const form = document.getElementById('evalForm');
+    const timerEl = document.getElementById('timer');
+    const timerState = document.getElementById('timerState');
+    const btnStart = document.getElementById('btnStart');
+    const btnPause = document.getElementById('btnPause');
+    const btnReset = document.getElementById('btnReset');
+    const btnFinish = document.getElementById('btnFinish');
+    const btnExport = document.getElementById('btnExport');
+    const progressBar = document.getElementById('progressBar');
+    const answeredEl = document.getElementById('answered');
+    const totalEl = document.getElementById('total');
+    const scorePEl = document.getElementById('scoreP');
+    const scoreAEl = document.getElementById('scoreA');
+    const notice = document.getElementById('notice');
+    const resultBox = document.getElementById('resultBox');
+    const resultText = document.getElementById('resultText');
+
+    // ===== Timer =====
+    let remaining = LIMIT_MINUTES * 60;
+    let t = null;
+    let running = false;
+
+    function fmt(sec){
+      const m = Math.floor(sec/60);
+      const s = sec % 60;
+      return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+    }
+    function renderTimer(){
+      timerEl.textContent = fmt(remaining);
+      if(remaining <= 60){
+        timerEl.style.color = 'rgba(245,158,11,.95)';
+      } else {
+        timerEl.style.color = 'rgba(255,255,255,.92)';
+      }
+      if(remaining <= 10){
+        timerEl.style.color = 'rgba(239,68,68,.95)';
+      }
+    }
+    function start(){
+      if(running) return;
+      running = true;
+      timerState.textContent = 'corriendo';
+      btnStart.disabled = true;
+      btnPause.disabled = false;
+      t = setInterval(()=>{
+        remaining--;
+        renderTimer();
+        if(remaining <= 0){
+          remaining = 0;
+          stop();
+          showNotice('⛔ Tiempo finalizado. Puedes “Finalizar y Calcular”.', 'warn');
+          btnFinish.disabled = !isFormComplete();
+        }
+      }, 1000);
+    }
+    function stop(){
+      running = false;
+      timerState.textContent = 'pausado';
+      btnStart.disabled = false;
+      btnPause.disabled = true;
+      if(t) clearInterval(t);
+      t = null;
+    }
+    function reset(){
+      stop();
+      remaining = LIMIT_MINUTES*60;
+      renderTimer();
+      timerState.textContent = 'listo';
+      form.reset();
+      clearMarks();
+      computeAll();
+      showNotice('Reiniciado. Completa el formulario y presiona “Iniciar”.', 'info');
+      resultBox.style.display = 'none';
+    }
+
+    btnStart.addEventListener('click', start);
+    btnPause.addEventListener('click', stop);
+    btnReset.addEventListener('click', reset);
+
+    // ===== Completion / Progress =====
+    function getTotalRequired(){
+      const requiredFields = [...form.querySelectorAll('[required]')];
+      // For radios: count as 1 per group
+      const radioNames = new Set(requiredFields.filter(x=>x.type==='radio').map(x=>x.name));
+      const nonRadioRequired = requiredFields.filter(x=>x.type!=='radio');
+      return nonRadioRequired.length + radioNames.size;
+    }
+    function getAnswered(){
+      let answered = 0;
+      const requiredFields = [...form.querySelectorAll('[required]')];
+
+      // Non-radio required
+      requiredFields.filter(x=>x.type!=='radio').forEach(el=>{
+        if(String(el.value).trim() !== '') answered++;
+      });
+
+      // Radio groups required
+      const radioNames = [...new Set(requiredFields.filter(x=>x.type==='radio').map(x=>x.name))];
+      radioNames.forEach(name=>{
+        const checked = form.querySelector(`input[type="radio"][name="${name}"]:checked`);
+        if(checked) answered++;
+      });
+
+      return answered;
+    }
+    function isFormComplete(){
+      return getAnswered() === getTotalRequired();
+    }
+    function updateProgress(){
+      const total = getTotalRequired();
+      const ans = getAnswered();
+      totalEl.textContent = total;
+      answeredEl.textContent = ans;
+      const pct = total ? Math.round((ans/total)*100) : 0;
+      progressBar.style.width = pct + '%';
+      btnFinish.disabled = !isFormComplete();
+    }
+
+    // ===== Scoring =====
+    function scoreActitudes(){
+      const selects = [...form.querySelectorAll('select[required][name^="p"]')];
+      // Only actitudes selects (p1*, p2*)
+      const act = selects.filter(s => s.name.startsWith('p1') || s.name.startsWith('p2'));
+      const vals = act.map(s => Number(s.value)).filter(n => Number.isFinite(n));
+      if(vals.length === 0) return 0;
+      const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+      return avg; // 1..5 (menor = más afinidad)
+    }
+    function scorePsicotecnico(){
+      const blocks = [...form.querySelectorAll('.choices[data-correct]')];
+      let score = 0;
+      blocks.forEach(block=>{
+        const correct = block.getAttribute('data-correct');
+        const checked = block.querySelector('input[type="radio"]:checked');
+        if(checked && checked.value === correct) score++;
+      });
+      return score; // 0..N
+    }
+
+    function clearMarks(){
+      [...form.querySelectorAll('.choice')].forEach(c=>{
+        c.classList.remove('ok','bad');
+      });
+    }
+
+    function markAnswers(){
+      clearMarks();
+      const blocks = [...form.querySelectorAll('.choices[data-correct]')];
+      blocks.forEach(block=>{
+        const correct = block.getAttribute('data-correct');
+        const checked = block.querySelector('input[type="radio"]:checked');
+        const allChoices = [...block.querySelectorAll('.choice')];
+
+        allChoices.forEach(label=>{
+          const input = label.querySelector('input');
+          if(input.value === correct){
+            label.classList.add('ok');
+          }
+        });
+
+        if(checked && checked.value !== correct){
+          const wrongLabel = checked.closest('.choice');
+          if(wrongLabel) wrongLabel.classList.add('bad');
+        }
+      });
+    }
+
+    function computeAll(){
+      updateProgress();
+      const p = scorePsicotecnico();
+      const a = scoreActitudes();
+      scorePEl.textContent = String(p);
+      scoreAEl.textContent = a ? a.toFixed(2) : '0.00';
+    }
+
+    form.addEventListener('input', computeAll);
+    form.addEventListener('change', computeAll);
+
+    // ===== Notice =====
+    function showNotice(msg, type='info'){
+      notice.classList.add('show');
+      notice.textContent = msg;
+
+      notice.style.borderColor = 'rgba(255,255,255,.18)';
+      notice.style.background = 'rgba(255,255,255,.06)';
+
+      if(type==='warn'){
+        notice.style.borderColor = 'rgba(245,158,11,.30)';
+        notice.style.background = 'rgba(245,158,11,.10)';
+      }
+      if(type==='ok'){
+        notice.style.borderColor = 'rgba(34,197,94,.30)';
+        notice.style.background = 'rgba(34,197,94,.10)';
+      }
+      if(type==='bad'){
+        notice.style.borderColor = 'rgba(239,68,68,.35)';
+        notice.style.background = 'rgba(239,68,68,.10)';
+      }
+    }
+
+    // ===== Finish =====
+    btnFinish.addEventListener('click', ()=>{
+      if(!isFormComplete()){
+        showNotice('Te falta completar algunas respuestas para finalizar.', 'warn');
+        return;
+      }
+      markAnswers();
+      const p = scorePsicotecnico();
+      const totalP = [...form.querySelectorAll('.choices[data-correct]')].length;
+      const a = scoreActitudes();
+
+      // Interpretación simple (puedes cambiarla)
+      const perf = (p/totalP);
+      let msg = `Psicotécnico: ${p}/${totalP}. `;
+      msg += `Promedio Actitudes: ${a.toFixed(2)} (1 = más afinidad, 5 = menos). `;
+
+      if(perf >= 0.75) msg += 'Nivel psicotécnico: alto.';
+      else if(perf >= 0.5) msg += 'Nivel psicotécnico: medio.';
+      else msg += 'Nivel psicotécnico: por mejorar.';
+
+      resultText.textContent = msg;
+      resultBox.style.display = 'block';
+
+      showNotice('✅ Resultados calculados. Puedes exportar en JSON si quieres guardar.', 'ok');
+      btnFinish.disabled = true;
+      stop();
+    });
+
+    // ===== Export JSON =====
+    btnExport.addEventListener('click', ()=>{
+      const data = Object.fromEntries(new FormData(form).entries());
+      data._meta = {
+        tiempo_restante_seg: remaining,
+        psicotecnico: scorePsicotecnico(),
+        promedio_actitudes: Number(scoreActitudes().toFixed(2))
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'resultado_evaluacion.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showNotice('📦 Exportado como JSON (descargado).', 'ok');
+    });
+
+    // ===== Init =====
+    renderTimer();
+    computeAll();
+    showNotice('Completa el formulario y presiona “Iniciar”.', 'info');
+  </script>
+</body>
+</html>
